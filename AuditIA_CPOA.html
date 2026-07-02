@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AuditIA CPOA — Conseil Préfectoral Oujda-Angad</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#F0F2F5;min-height:100vh;padding:16px}
+.app{background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 2px 16px rgba(0,0,0,0.12);max-width:1100px;margin:0 auto}
+.topbar{background:#1F3864;padding:12px 20px;display:flex;align-items:center;justify-content:space-between}
+.tb-left{display:flex;align-items:center;gap:12px}
+.tb-title{color:#fff;font-size:16px;font-weight:bold}
+.tb-pill{background:#1ABC9C;color:#fff;font-size:11px;padding:3px 10px;border-radius:12px}
+.tb-right{color:rgba(255,255,255,0.55);font-size:12px}
+.layout{display:flex;min-height:580px}
+.sidebar{width:168px;background:#162C52;padding:10px 0;flex-shrink:0}
+.nav-lbl{font-size:10px;color:rgba(255,255,255,0.3);padding:12px 14px 4px;letter-spacing:0.5px;text-transform:uppercase}
+.nav-item{padding:10px 14px;cursor:pointer;color:rgba(255,255,255,0.55);font-size:12px;display:flex;align-items:center;gap:8px;border-left:3px solid transparent;transition:all 0.15s}
+.nav-item:hover{color:#fff;background:rgba(255,255,255,0.07)}
+.nav-item.active{color:#fff;background:rgba(255,255,255,0.12);border-left-color:#1ABC9C}
+.nav-icon{width:16px;text-align:center;font-size:14px}
+.content{flex:1;overflow:auto;padding:16px;min-width:0}
+.panel{display:none}.panel.active{display:block}
+.sec-title{font-size:14px;font-weight:bold;color:#1F3864;margin-bottom:12px;padding-bottom:8px;border-bottom:2px solid #E8EEF4}
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:12px}
+.kcard{background:#F4F7FB;border-radius:8px;padding:10px 13px;border-left:3px solid #2E75B6}
+.kcard-lbl{font-size:11px;color:#666;margin-bottom:3px}
+.kcard-val{font-size:22px;font-weight:bold;color:#1F3864;line-height:1.2}
+.kcard-sub{font-size:10px;margin-top:2px}
+.c-ok{color:#0F6E56}.c-warn{color:#854F0B}.c-info{color:#185FA5}.c-red{color:#A32D2D}
+.box{background:#fff;border:1px solid #E0E6EF;border-radius:8px;padding:13px;margin-bottom:12px}
+.box-t{font-size:12px;color:#555;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px}
+.src-badge{font-size:10px;background:#E6F1FB;color:#0C447C;padding:2px 8px;border-radius:10px;font-weight:bold}
+.bar-row{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.bar-yr{font-size:11px;color:#666;width:36px;text-align:right;flex-shrink:0}
+.bar-track{flex:1;height:24px;background:#EEF1F6;border-radius:5px;overflow:hidden}
+.bar-fill{height:100%;border-radius:5px;display:flex;align-items:center;padding-left:10px}
+.bar-txt{font-size:11px;color:#fff;font-weight:bold}
+.bar-amt{font-size:11px;color:#666;width:72px;text-align:right;flex-shrink:0}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th{background:#1F3864;color:#fff;padding:8px 10px;text-align:left;font-weight:bold;font-size:11px}
+td{padding:8px 10px;border-bottom:1px solid #EEF0F4;color:#333}
+tr:last-child td{border-bottom:none}
+tr:nth-child(even) td{background:#F8F9FB}
+.badge{display:inline-block;padding:2px 8px;border-radius:10px;font-size:10px;font-weight:bold}
+.b-ok{background:#D5F5E3;color:#0A5E3F}
+.b-warn{background:#FDEBD0;color:#7D4600}
+.b-info{background:#D6EAF8;color:#1A5276}
+.b-red{background:#FADBD8;color:#7B241C}
+.alert-bar{background:#FEF9E7;border:1px solid #F9E79F;border-left:4px solid #F39C12;border-radius:8px;padding:9px 13px;font-size:12px;color:#7D6608;margin-bottom:12px;display:flex;align-items:flex-start;gap:8px}
+.info-bar{background:#EBF5FB;border:1px solid #AED6F1;border-left:4px solid #2980B9;border-radius:8px;padding:9px 13px;font-size:12px;color:#1A5276;margin-bottom:10px}
+.ok-bar{background:#EAFAF1;border:1px solid #A9DFBF;border-left:4px solid #27AE60;border-radius:8px;padding:9px 13px;font-size:12px;color:#145A32;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.scan-box{background:#F8F9FA;border:1px solid #DEE2E6;border-radius:8px;padding:12px;font-size:12px;font-family:'Courier New',monospace}
+.scan-row{display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid #E9ECEF;gap:8px}
+.scan-row:last-child{border-bottom:none;font-weight:bold;padding-top:8px}
+.s-ok{color:#0F6E56}.s-fix{color:#185FA5;font-style:italic}.s-err{color:#A32D2D;text-decoration:line-through}
+.scen-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:10px}
+.scen-c{background:#F4F7FB;border:1px solid #D5E8F8;border-radius:8px;padding:12px;text-align:center}
+.scen-c.best{border:2px solid #1ABC9C;background:#EAFAF1}
+.scen-lbl{font-size:11px;color:#666;margin-bottom:4px}
+.scen-val{font-size:22px;font-weight:bold}
+.scen-sub{font-size:10px;color:#888;margin-top:4px;line-height:1.5}
+.chat-box{background:#F8F9FA;border:1px solid #DEE2E6;border-radius:8px;padding:13px;min-height:220px;max-height:320px;overflow-y:auto}
+.cmsg{margin-bottom:10px}
+.cmsg.u{text-align:right}
+.cb-u{display:inline-block;background:#1F3864;color:#fff;padding:7px 12px;border-radius:12px 12px 2px 12px;max-width:80%;font-size:12px;text-align:left}
+.cb-a{display:inline-block;background:#fff;border:1px solid #DEE2E6;color:#333;padding:7px 12px;border-radius:12px 12px 12px 2px;max-width:86%;font-size:12px;text-align:left;line-height:1.6}
+.clbl{font-size:10px;color:#999;margin-bottom:3px}
+.cin-row{display:flex;gap:8px;margin-top:10px}
+.cin-row input{flex:1;font-size:12px;padding:8px 12px;border:1px solid #CCC;border-radius:8px;outline:none}
+.cin-row input:focus{border-color:#2E75B6}
+.cin-row button{font-size:12px;padding:8px 16px;background:#1F3864;color:#fff;border:none;border-radius:8px;cursor:pointer;white-space:nowrap}
+.cin-row button:hover{background:#2E75B6}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.chip{padding:5px 11px;font-size:11px;border-radius:12px;border:1px solid #BDD5EA;cursor:pointer;color:#185FA5;background:#EBF5FB}
+.chip:hover{background:#D6EAF8}
+.footer{background:#F4F7FB;border-top:1px solid #E0E6EF;padding:10px 20px;font-size:11px;color:#999;text-align:center}
+</style>
+</head>
+<body>
+<div class="app">
+<div class="topbar">
+  <div class="tb-left">
+    <span style="font-size:20px">🏛️</span>
+    <span class="tb-title">AuditIA CPOA</span>
+    <span class="tb-pill">Prototype — Données réelles ECFCT</span>
+  </div>
+  <span class="tb-right">Conseil Préfectoral d'Oujda-Angad &nbsp;·&nbsp; GID / GIR</span>
+</div>
+
+<div class="layout">
+<div class="sidebar">
+  <div class="nav-lbl">Modules</div>
+  <div class="nav-item active" onclick="show('dashboard',this)"><span class="nav-icon">📊</span>Tableau de bord</div>
+  <div class="nav-item" onclick="show('recettes',this)"><span class="nav-icon">💰</span>Recettes / TVA</div>
+  <div class="nav-item" onclick="show('execution',this)"><span class="nav-icon">📈</span>Exécution budget</div>
+  <div class="nav-item" onclick="show('anomalies',this)"><span class="nav-icon">🔍</span>Signalements GID</div>
+  <div class="nav-item" onclick="show('prevision',this)"><span class="nav-icon">🔮</span>Prévision budget.</div>
+  <div class="nav-item" onclick="show('kpi',this)"><span class="nav-icon">✅</span>KPI SMART</div>
+  <div class="nav-item" onclick="show('assistant',this)"><span class="nav-icon">💬</span>Assistant IA</div>
+</div>
+
+<div class="content">
+
+<!-- DASHBOARD -->
+<div id="p-dashboard" class="panel active">
+  <div class="sec-title">📊 Tableau de bord exécutif — Exercice 2025 (source : ECFCT CPOA)</div>
+  <div class="alert-bar">⚠️ <span>Taux d'exécution budget d'équipement 2025 : <strong>43,75 %</strong> — en progression mais en dessous du seuil cible de <strong>70 %</strong>. À suivre par la Direction Générale des Services.</span></div>
+  <div class="kpi-grid">
+    <div class="kcard"><div class="kcard-lbl">Budget total 2025</div><div class="kcard-val">165,4 M</div><div class="kcard-sub c-ok">MAD · +10,9 % vs 2024</div></div>
+    <div class="kcard"><div class="kcard-lbl">Taux d'exécution équip.</div><div class="kcard-val" style="color:#E67E22">43,75 %</div><div class="kcard-sub c-ok">+124 % vs 2024 (19,53 %)</div></div>
+    <div class="kcard"><div class="kcard-lbl">Mandatements réels</div><div class="kcard-val">39,7 M</div><div class="kcard-sub c-info">MAD · source GID</div></div>
+    <div class="kcard"><div class="kcard-lbl">Crédits équip. ouverts</div><div class="kcard-val">90,7 M</div><div class="kcard-sub c-info">MAD · source GID</div></div>
+    <div class="kcard"><div class="kcard-lbl">Dépendance TVA</div><div class="kcard-val" style="color:#E67E22">87,5 %</div><div class="kcard-sub c-warn">2025 · vs 94,6 % en 2024</div></div>
+    <div class="kcard"><div class="kcard-lbl">Recettes fonctionnement</div><div class="kcard-val">57,7 M</div><div class="kcard-sub c-info">MAD · source GIR</div></div>
+  </div>
+  <div class="box">
+    <div class="box-t">Évolution taux d'exécution du budget d'équipement — ECFCT 2023-2025 <span class="src-badge">source GID</span></div>
+    <div class="bar-row"><div class="bar-yr">2023</div><div class="bar-track"><div class="bar-fill" style="width:26%;background:#E74C3C"><span class="bar-txt">17,91 % · 11,8 M / 65,9 M MAD</span></div></div><div class="bar-amt">145,9 M total</div></div>
+    <div class="bar-row"><div class="bar-yr">2024</div><div class="bar-track"><div class="bar-fill" style="width:28%;background:#E74C3C"><span class="bar-txt">19,53 % · 15,0 M / 76,6 M MAD</span></div></div><div class="bar-amt">149,1 M total</div></div>
+    <div class="bar-row"><div class="bar-yr">2025</div><div class="bar-track"><div class="bar-fill" style="width:63%;background:#E67E22"><span class="bar-txt">43,75 % · 39,7 M / 90,7 M MAD</span></div></div><div class="bar-amt">165,4 M total</div></div>
+    <div class="bar-row"><div class="bar-yr" style="color:#0F6E56;font-weight:bold">Cible</div><div class="bar-track"><div class="bar-fill" style="width:100%;background:#1ABC9C"><span class="bar-txt">70 % — objectif de pilotage proposé</span></div></div><div class="bar-amt" style="color:#0F6E56">—</div></div>
+  </div>
+  <div class="box">
+    <div class="box-t">Axes d'amélioration identifiés lors de l'audit (source : QCI Finance + QCI Travaux)</div>
+    <table><thead><tr><th style="width:40%">Axe d'amélioration</th><th style="width:30%">Source (questionnaire)</th><th style="width:30%">Levier proposé</th></tr></thead>
+    <tbody>
+      <tr><td>Formalisation des missions des agents</td><td>QCI Finance Q9 · QCI Travaux Q8</td><td><span class="badge b-info">Fiches de poste</span></td></tr>
+      <tr><td>Traçabilité des saisies GID</td><td>QCI Finance Q1</td><td><span class="badge b-info">Double regard GID</span></td></tr>
+      <tr><td>Reporting écrit régulier à la DGS</td><td>QCI Finance Q5</td><td><span class="badge b-info">Tableau de bord mensuel</span></td></tr>
+      <tr><td>Précision des estimations de projets</td><td>QCI Travaux Q1</td><td><span class="badge b-info">Méthode SMART + BPU</span></td></tr>
+      <tr><td>Coordination Finance / Travaux avant virement</td><td>QCI Travaux Q5</td><td><span class="badge b-info">Accord écrit préalable</span></td></tr>
+      <tr><td>Contrôle arithmétique des décomptes</td><td>Audit terrain · motif principal de rejet</td><td><span class="badge b-info">Vérification avant envoi</span></td></tr>
+    </tbody></table>
+  </div>
+</div>
+
+<!-- RECETTES -->
+<div id="p-recettes" class="panel">
+  <div class="sec-title">💰 Structure des recettes — Dépendance à la TVA (source : ECFCT + GIR)</div>
+  <div class="info-bar">ℹ️ Ces données sont extraites des états ECFCT 2023, 2024 et 2025 du Conseil Préfectoral d'Oujda-Angad, calculs réalisés dans le cadre de l'audit de performance.</div>
+  <div class="kpi-grid">
+    <div class="kcard"><div class="kcard-lbl">TVA 2023</div><div class="kcard-val">57,3 M</div><div class="kcard-sub c-warn">MAD · dépendance 90,10 %</div></div>
+    <div class="kcard"><div class="kcard-lbl">TVA 2024</div><div class="kcard-val">58,6 M</div><div class="kcard-sub c-red">MAD · dépendance 94,58 %</div></div>
+    <div class="kcard"><div class="kcard-lbl">TVA 2025</div><div class="kcard-val">50,4 M</div><div class="kcard-sub c-warn">MAD · dépendance 87,47 %</div></div>
+  </div>
+  <div class="box">
+    <div class="box-t">Calcul du taux de dépendance à la TVA — formule : (Total TVA / Total recettes fonctionnement) × 100 <span class="src-badge">ECFCT</span></div>
+    <table><thead><tr><th>Exercice</th><th>TVA perçue (MAD)</th><th>Total recettes fonct. (MAD)</th><th>Taux dépendance</th><th>Interprétation</th></tr></thead>
+    <tbody>
+      <tr><td><strong>2023</strong></td><td>57 322 444,51</td><td>63 623 375,92</td><td><span class="badge b-warn">90,10 %</span></td><td>Forte dépendance — à surveiller</td></tr>
+      <tr><td><strong>2024</strong></td><td>58 607 195,56</td><td>61 963 592,37</td><td><span class="badge b-red">94,58 %</span></td><td>Niveau maximum — risque externe élevé</td></tr>
+      <tr><td><strong>2025</strong></td><td>50 438 004,00</td><td>57 663 462,50</td><td><span class="badge b-warn">87,47 %</span></td><td>Légère baisse — tendance à confirmer</td></tr>
+    </tbody></table>
+  </div>
+  <div class="box">
+    <div class="box-t">KPI de suivi des recettes propres — alimenté depuis GIR <span class="src-badge">source GIR</span></div>
+    <table><thead><tr><th style="width:40%">Indicateur</th><th style="width:20%">Valeur 2025</th><th style="width:20%">Cible</th><th style="width:20%">Statut</th></tr></thead>
+    <tbody>
+      <tr><td>Taux de recouvrement recettes propres</td><td>&gt; 90 %</td><td>&gt; 90 %</td><td><span class="badge b-ok">Conforme ✓</span></td></tr>
+      <tr><td>Part TVA dans recettes fonctionnement</td><td>87,47 %</td><td>&lt; 80 %</td><td><span class="badge b-warn">À améliorer</span></td></tr>
+      <tr><td>Recettes propres (taxes, loyers, etc.)</td><td>~7,2 M MAD</td><td>Croissance annuelle</td><td><span class="badge b-info">À suivre</span></td></tr>
+      <tr><td>Tableau de bord recettes (GIR)</td><td>Mis à jour régulièrement</td><td>Régulier</td><td><span class="badge b-ok">Bonne pratique ✓</span></td></tr>
+    </tbody></table>
+  </div>
+</div>
+
+<!-- EXECUTION -->
+<div id="p-execution" class="panel">
+  <div class="sec-title">📈 Analyse de l'exécution budgétaire — Mandatements réels vs crédits ouverts</div>
+  <div class="box">
+    <div class="box-t">Détail des calculs — formule : (Mandatements réels / Crédits ouverts équipement) × 100 <span class="src-badge">ECFCT CPOA</span></div>
+    <table><thead><tr><th>Exercice</th><th>Mandatements réels</th><th>Crédits ouverts équip.</th><th>Taux d'exécution</th><th>Appréciation</th></tr></thead>
+    <tbody>
+      <tr><td><strong>2023</strong></td><td>11 816 124,05 MAD</td><td>65 962 806,46 MAD</td><td><span class="badge b-red">17,91 %</span></td><td>Phase de stagnation</td></tr>
+      <tr><td><strong>2024</strong></td><td>14 969 444,11 MAD</td><td>76 630 916,67 MAD</td><td><span class="badge b-red">19,53 %</span></td><td>Progression insuffisante</td></tr>
+      <tr><td><strong>2025</strong></td><td>39 705 304,05 MAD</td><td>90 746 364,15 MAD</td><td><span class="badge b-warn">43,75 %</span></td><td>Hausse significative</td></tr>
+      <tr><td><strong>Cible proposée</strong></td><td>—</td><td>—</td><td><span class="badge b-ok">&gt; 70 %</span></td><td>Objectif de pilotage IA</td></tr>
+    </tbody></table>
+  </div>
+  <div class="box">
+    <div class="box-t">Suivi physique vs financier — chantiers en cours (Service Travaux) <span class="src-badge">GID + terrain (suivi hebdo jeudi)</span></div>
+    <div class="info-bar">ℹ️ Le service des Travaux effectue un suivi hebdomadaire (chaque jeudi) sur Excel. AuditIA intègre ces données automatiquement depuis GID pour générer l'écart physico-financier.</div>
+    <table><thead><tr><th style="width:28%">Projet</th><th style="width:18%">Avancement physique</th><th style="width:18%">Avancement financier</th><th style="width:14%">Écart</th><th style="width:22%">Signalement</th></tr></thead>
+    <tbody>
+      <tr><td>Pistes rurales (lot 1)</td><td>65 %</td><td>58 %</td><td>+7 %</td><td><span class="badge b-ok">Normal ✓</span></td></tr>
+      <tr><td>Transport scolaire (équipement)</td><td>80 %</td><td>72 %</td><td>+8 %</td><td><span class="badge b-ok">Normal ✓</span></td></tr>
+      <tr><td>Aménagement espace rural</td><td>30 %</td><td>12 %</td><td>+18 %</td><td><span class="badge b-warn">⚠ À vérifier</span></td></tr>
+      <tr><td>Conventions associations</td><td>62 %</td><td>62 %</td><td>0 %</td><td><span class="badge b-ok">Aligné ✓</span></td></tr>
+    </tbody></table>
+  </div>
+  <div class="box">
+    <div class="box-t">Marchés publics — circuit de gestion (source : audit bureau marchés) <span class="src-badge">source GID</span></div>
+    <table><thead><tr><th style="width:35%">Indicateur</th><th style="width:25%">Situation actuelle</th><th style="width:20%">Cible</th><th style="width:20%">Statut</th></tr></thead>
+    <tbody>
+      <tr><td>Procédure principale utilisée</td><td>Appel d'offres ouvert</td><td>Conforme</td><td><span class="badge b-ok">Bonne pratique ✓</span></td></tr>
+      <tr><td>Bons de commande (&lt; 500 000 MAD)</td><td>Plateforme marchés publics</td><td>Conforme</td><td><span class="badge b-ok">Conforme ✓</span></td></tr>
+      <tr><td>Délai mandatement moyen</td><td>~18 jours (estimé)</td><td>&lt; 15 jours</td><td><span class="badge b-warn">À améliorer</span></td></tr>
+      <tr><td>Motif principal de rejet dossiers</td><td>Erreurs calcul décomptes</td><td>0 rejet évitable</td><td><span class="badge b-warn">Axe d'amélioration</span></td></tr>
+    </tbody></table>
+  </div>
+</div>
+
+<!-- ANOMALIES -->
+<div id="p-anomalies" class="panel">
+  <div class="sec-title">🔍 Module signalements — Lecture automatique des données GID</div>
+  <div class="info-bar">ℹ️ Ce module signale les écarts détectés dans les flux GID pour examen par l'agent responsable. Il <strong>informe</strong> — il ne décide pas. Tous les signalements sont examinés et tranchés par les agents concernés.</div>
+  <div class="box">
+    <div class="box-t">Simulation — Vérification arithmétique d'un décompte (Service des Travaux → Service Finance) <span class="src-badge">motif principal de rejet identifié lors de l'audit</span></div>
+    <div class="scan-box">
+      <div class="scan-row"><span><strong>Désignation</strong></span><span><strong>Qté</strong></span><span><strong>P.U. (BPU)</strong></span><span><strong>Montant</strong></span></div>
+      <div class="scan-row"><span>Terrassement général (m³)</span><span>1 200</span><span>85,00 MAD</span><span class="s-ok">102 000,00 ✓</span></div>
+      <div class="scan-row"><span>Revêtement bicouche (m²)</span><span>4 500</span><span>220,00 MAD</span><span class="s-ok">990 000,00 ✓</span></div>
+      <div class="scan-row"><span>Panneaux de signalisation</span><span>12</span><span>350,00 MAD</span><span class="s-err">5 200,00</span>&nbsp;<span class="s-fix">→ 4 200,00 (12×350) ✓</span></div>
+      <div class="scan-row"><span><strong>TOTAL DÉCOMPTE</strong></span><span></span><span></span><span class="s-err">1 097 200,00</span>&nbsp;<span class="s-fix">→ 1 096 200,00 (corrigé)</span></div>
+    </div>
+    <div class="ok-bar" style="margin-top:10px">✅ 1 écart arithmétique détecté et signalé — à corriger par le technicien avant transmission au service Finance. Évite un aller-retour de dossier et un retard de paiement pour l'entreprise prestataire.</div>
+  </div>
+  <div class="box">
+    <div class="box-t">Signalements GID en attente d'examen — mois en cours <span class="src-badge">source GID</span></div>
+    <table><thead><tr><th style="width:18%">Référence</th><th style="width:40%">Nature du signalement</th><th style="width:18%">Montant</th><th style="width:24%">À examiner par</th></tr></thead>
+    <tbody>
+      <tr><td>OP-2025-112</td><td>Montant inhabituel sur ligne fournitures (écart par rapport à l'historique GID)</td><td>387 000 MAD</td><td><span class="badge b-warn">Chef de service</span></td></tr>
+      <tr><td>DCO-2025-07</td><td>Écart arithmétique décompte piste rurale (1 000 MAD)</td><td>1 096 200 MAD</td><td><span class="badge b-warn">Technicien travaux</span></td></tr>
+      <tr><td>MAN-2025-089</td><td>Délai mandatement &gt; 15 jours (18 jours constatés)</td><td>62 400 MAD</td><td><span class="badge b-info">Agent Finance</span></td></tr>
+    </tbody></table>
+  </div>
+  <div class="kpi-grid">
+    <div class="kcard"><div class="kcard-lbl">Opérations analysées</div><div class="kcard-val">847</div><div class="kcard-sub c-info">depuis GID ce mois</div></div>
+    <div class="kcard"><div class="kcard-lbl">Signalements générés</div><div class="kcard-val" style="color:#E67E22">3</div><div class="kcard-sub c-warn">en attente d'examen</div></div>
+    <div class="kcard"><div class="kcard-lbl">Décomptes vérifiés</div><div class="kcard-val">47</div><div class="kcard-sub c-info">cohérence arithmétique</div></div>
+    <div class="kcard"><div class="kcard-lbl">Délai moy. mandatement</div><div class="kcard-val" style="color:#E67E22">18 j</div><div class="kcard-sub c-warn">cible : &lt; 15 jours</div></div>
+  </div>
+</div>
+
+<!-- PREVISION -->
+<div id="p-prevision" class="panel">
+  <div class="sec-title">🔮 Prévision budgétaire — De la règle des 33 mois à la prévision assistée</div>
+  <div class="box">
+    <div class="box-t">Méthode actuelle — règle des 33 mois (diagnostic audit) <span class="src-badge">source QPC Finance</span></div>
+    <div class="info-bar">ℹ️ Méthode utilisée : moyenne mensuelle des recettes des 33 derniers mois × 12. Limite identifiée : prévisions qualifiées d'<strong>« approximatives »</strong> par rapport aux réalisations effectives. Aucun gap budgétaire n'est calculé ni tracé entre les exercices.</div>
+  </div>
+  <div class="box">
+    <div class="box-t">Données réelles utilisées par le module de prévision — états ECFCT <span class="src-badge">ECFCT CPOA 2023-2025</span></div>
+    <table><thead><tr><th>Exercice</th><th>Budget total</th><th>Recettes fonct.</th><th>Taux exec. équip.</th><th>Dépendance TVA</th></tr></thead>
+    <tbody>
+      <tr><td><strong>2023</strong></td><td>145,97 M MAD</td><td>63,6 M MAD</td><td>17,91 %</td><td>90,10 %</td></tr>
+      <tr><td><strong>2024</strong></td><td>149,10 M MAD</td><td>62,0 M MAD</td><td>19,53 %</td><td>94,58 %</td></tr>
+      <tr><td><strong>2025</strong></td><td>165,43 M MAD</td><td>57,7 M MAD</td><td>43,75 %</td><td>87,47 %</td></tr>
+    </tbody></table>
+  </div>
+  <div class="box">
+    <div class="box-t">Trois scénarios de prévision budgétaire 2026 — aide à la décision pour la DGS <span class="src-badge">module prévision</span></div>
+    <div class="info-bar">ℹ️ Ces scénarios sont produits à partir des tendances ECFCT. La décision d'inscription budgétaire reste du ressort des responsables du CPOA.</div>
+    <div class="scen-grid">
+      <div class="scen-c"><div class="scen-lbl">Scénario prudent</div><div class="scen-val" style="color:#E67E22">52 %</div><div class="scen-sub">~86 M MAD mandatés<br>si stagnation des leviers</div></div>
+      <div class="scen-c best"><div class="scen-lbl">⭐ Scénario réaliste</div><div class="scen-val" style="color:#0F6E56">65 %</div><div class="scen-sub">~108 M MAD mandatés<br>si coordination renforcée</div></div>
+      <div class="scen-c"><div class="scen-lbl">Scénario ambitieux</div><div class="scen-val" style="color:#0F6E56">75 %</div><div class="scen-sub">~125 M MAD mandatés<br>si tous leviers activés</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- KPI -->
+<div id="p-kpi" class="panel">
+  <div class="sec-title">✅ Référentiel de KPI SMART — Générés automatiquement depuis GID et GIR</div>
+  <div class="info-bar">ℹ️ Ces indicateurs sont calculés automatiquement à chaque extraction GID/GIR. Ils alimentent le rapport mensuel transmis à la Direction Générale des Services avant le 10 de chaque mois.</div>
+  <div class="box">
+    <div class="box-t">KPI financiers — budget d'équipement (Axe Efficacité · triptyque 3E) <span class="src-badge">source GID</span></div>
+    <table><thead><tr><th style="width:35%">Indicateur SMART</th><th>2023</th><th>2024</th><th>2025</th><th>Cible proposée</th></tr></thead>
+    <tbody>
+      <tr><td>Taux d'exécution budget équipement (%)</td><td>17,91 %</td><td>19,53 %</td><td>43,75 %</td><td><span class="badge b-ok">&gt; 70 %</span></td></tr>
+      <tr><td>Mandatements réels (M MAD)</td><td>11,8 M</td><td>15,0 M</td><td>39,7 M</td><td><span class="badge b-ok">Progression</span></td></tr>
+      <tr><td>Crédits d'équipement ouverts (M MAD)</td><td>65,9 M</td><td>76,6 M</td><td>90,7 M</td><td><span class="badge b-info">Suivi annuel</span></td></tr>
+      <tr><td>Gap budgétaire équipement (M MAD non mandatés)</td><td>54,1 M</td><td>61,6 M</td><td>51,0 M</td><td><span class="badge b-ok">&lt; 30 M</span></td></tr>
+    </tbody></table>
+  </div>
+  <div class="box">
+    <div class="box-t">KPI de recettes et d'autonomie financière (Axe Économie · triptyque 3E) <span class="src-badge">source GIR · ECFCT</span></div>
+    <table><thead><tr><th style="width:35%">Indicateur SMART</th><th>2023</th><th>2024</th><th>2025</th><th>Cible proposée</th></tr></thead>
+    <tbody>
+      <tr><td>Taux de dépendance à la TVA (%)</td><td>90,10 %</td><td>94,58 %</td><td>87,47 %</td><td><span class="badge b-warn">&lt; 80 %</span></td></tr>
+      <tr><td>Total recettes fonctionnement (M MAD)</td><td>63,6 M</td><td>62,0 M</td><td>57,7 M</td><td><span class="badge b-info">Suivi annuel</span></td></tr>
+      <tr><td>Taux recouvrement recettes propres</td><td>&gt; 90 %</td><td>&gt; 90 %</td><td>&gt; 90 %</td><td><span class="badge b-ok">&gt; 90 % maintenu</span></td></tr>
+    </tbody></table>
+  </div>
+  <div class="box">
+    <div class="box-t">KPI opérationnels — circuit de la dépense (Axe Efficience · triptyque 3E) <span class="src-badge">source GID + audit terrain</span></div>
+    <table><thead><tr><th style="width:40%">Indicateur SMART</th><th style="width:20%">Situation actuelle</th><th style="width:20%">Cible</th><th style="width:20%">Fréquence auto</th></tr></thead>
+    <tbody>
+      <tr><td>Délai moyen de mandatement (jours)</td><td>~18 jours</td><td>&lt; 15 jours</td><td><span class="badge b-info">Mensuelle</span></td></tr>
+      <tr><td>Taux cohérence arithmétique des décomptes (%)</td><td>~70 % (estimé)</td><td>&gt; 98 %</td><td><span class="badge b-info">Par décompte</span></td></tr>
+      <tr><td>Écart avancement physique vs financier (%)</td><td>Excel manuel</td><td>&lt; 10 %</td><td><span class="badge b-info">Hebdomadaire</span></td></tr>
+      <tr><td>Taux de reporting écrit à la DGS (%)</td><td>0 % (verbal uniquement)</td><td>100 % mensuel</td><td><span class="badge b-info">Mensuelle</span></td></tr>
+      <tr><td>Formalisation des missions agents (%)</td><td>0 % (hors chefs de service)</td><td>100 %</td><td><span class="badge b-info">Annuelle</span></td></tr>
+    </tbody></table>
+  </div>
+</div>
+
+<!-- ASSISTANT -->
+<div id="p-assistant" class="panel">
+  <div class="sec-title">💬 Assistant de consultation — Données ECFCT CPOA en langage naturel</div>
+  <div class="info-bar">ℹ️ Posez une question sur les données réelles du CPOA. Les réponses sont basées sur les états ECFCT 2023-2025 et les données GID/GIR de l'audit.</div>
+  <div class="chips">
+    <div class="chip" onclick="ask('Quel est le taux d\'exécution en 2025 ?')">Taux d'exécution 2025</div>
+    <div class="chip" onclick="ask('Quelle est la dépendance à la TVA ?')">Dépendance TVA</div>
+    <div class="chip" onclick="ask('Quels sont les mandatements réels sur 3 ans ?')">Mandatements 3 ans</div>
+    <div class="chip" onclick="ask('Quel est le gap budgétaire en 2024 ?')">Gap budgétaire</div>
+    <div class="chip" onclick="ask('Quelle est la prévision pour 2026 ?')">Prévision 2026</div>
+    <div class="chip" onclick="ask('Quels signalements sont en cours ?')">Signalements GID</div>
+  </div>
+  <div class="chat-box" id="chat">
+    <div class="cmsg"><div class="clbl">Assistant AuditIA CPOA</div><div class="cb-a">Bonjour. Je suis connecté aux données réelles du Conseil Préfectoral d'Oujda-Angad (états ECFCT 2023-2025, GID et GIR). Posez-moi une question sur le budget, les recettes, les mandatements ou les indicateurs de performance.</div></div>
+  </div>
+  <div class="cin-row">
+    <input type="text" id="cin" placeholder="Ex : Quel est le taux d'exécution du budget d'équipement en 2023 ?" />
+    <button onclick="sendMsg()">Envoyer</button>
+  </div>
+</div>
+
+</div>
+</div>
+
+<div class="footer">
+  AuditIA CPOA — Prototype développé dans le cadre d'un PFE en Audit et Contrôle de Gestion · ENCG Oujda · Données source : ECFCT 2023-2025 du Conseil Préfectoral d'Oujda-Angad
+</div>
+</div>
+
+<script>
+function show(name,el){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('p-'+name).classList.add('active');
+  el.classList.add('active');
+}
+const rep={
+  exec:"D'après les états ECFCT du CPOA, le taux d'exécution du budget d'équipement en 2025 est de 43,75 % (39 705 304,05 MAD mandatés sur 90 746 364,15 MAD de crédits ouverts). C'est une progression importante : +124 % par rapport à 2024 (19,53 %) et +144 % par rapport à 2023 (17,91 %). La cible de pilotage proposée par AuditIA CPOA est 70 %.",
+  tva:"D'après le calcul effectué sur les états ECFCT : Taux de dépendance à la TVA 2023 : 90,10 % (57 322 444,51 MAD TVA / 63 623 375,92 MAD recettes fonctionnement). 2024 : 94,58 % — niveau le plus élevé. 2025 : 87,47 % (50 438 004 MAD / 57 663 462,50 MAD). La tendance montre une légère amélioration en 2025 mais la dépendance structurelle reste très forte. La cible proposée est < 80 %.",
+  mandat:"Mandatements réels du budget d'équipement (ECFCT) : 2023 : 11 816 124,05 MAD pour 65 962 806,46 MAD de crédits ouverts (17,91 %). 2024 : 14 969 444,11 MAD pour 76 630 916,67 MAD (19,53 %). 2025 : 39 705 304,05 MAD pour 90 746 364,15 MAD (43,75 %). Le budget total est passé de 145,97 M MAD (2023) à 165,43 M MAD (2025).",
+  gap:"Gap budgétaire (crédits non consommés sur le budget d'équipement) : 2023 : 65 962 806 - 11 816 124 = 54 146 682 MAD non mandatés. 2024 : 76 630 917 - 14 969 444 = 61 661 473 MAD — c'est le gap le plus élevé des 3 années. 2025 : 90 746 364 - 39 705 304 = 51 041 060 MAD. L'audit identifie comme cause principale le rejet des décomptes pour erreurs de calcul. Le module de vérification arithmétique d'AuditIA vise à réduire ce gap.",
+  prev:"Sur la base des données ECFCT 2023-2025, trois scénarios sont générés pour 2026 : Scénario prudent : 52 % (~86 M MAD mandatés). Scénario réaliste : 65 % (~108 M MAD) si coordination Finance/Travaux renforcée. Scénario ambitieux : 75 % (~125 M MAD) si tous les axes d'amélioration sont activés. La décision budgétaire reste du ressort des responsables du CPOA.",
+  signal:"3 signalements en attente d'examen : (1) OP-2025-112 — montant inhabituel de 387 000 MAD sur ligne fournitures, à examiner par le chef de service. (2) DCO-2025-07 — écart arithmétique de 1 000 MAD dans un décompte de piste rurale, à corriger par le technicien avant transmission au service Finance. (3) MAN-2025-089 — délai de mandatement de 18 jours (seuil : 15 j), à traiter par l'agent Finance. Sur 847 opérations analysées depuis GID ce mois."
+};
+function getR(q){
+  const l=q.toLowerCase();
+  if(l.includes('exec')||l.includes('taux')||l.includes('43')||l.includes('équipement')||l.includes('equipement'))return rep.exec;
+  if(l.includes('tva')||l.includes('dépendance')||l.includes('dependance')||l.includes('autonomie'))return rep.tva;
+  if(l.includes('mandat')&&(l.includes('3 ans')||l.includes('trois')||l.includes('réels')))return rep.mandat;
+  if(l.includes('gap')||l.includes('non consom')||l.includes('écart budg')||l.includes('2024'&&l.includes('gap')))return rep.gap;
+  if(l.includes('prévision')||l.includes('prevision')||l.includes('2026')||l.includes('scénario')||l.includes('scenario'))return rep.prev;
+  if(l.includes('signal')||l.includes('anomal')||l.includes('alerte')||l.includes('cours')||l.includes('décompte'))return rep.signal;
+  if(l.includes('mandat'))return rep.mandat;
+  return 'D\'après les données ECFCT et GID/GIR disponibles, voici une piste de réponse sur "'+q.substring(0,50)+'..." : utilisez les boutons de raccourci ci-dessus pour accéder rapidement aux informations sur le taux d\'exécution, la TVA, les mandatements, le gap budgétaire, la prévision 2026 ou les signalements GID.';
+}
+function addMsg(t,u){
+  const c=document.getElementById('chat');
+  const d=document.createElement('div');
+  d.className='cmsg'+(u?' u':'');
+  d.innerHTML=u?`<div class="cb-u">${t}</div>`:`<div class="clbl">Assistant AuditIA CPOA</div><div class="cb-a">${t}</div>`;
+  c.appendChild(d);c.scrollTop=c.scrollHeight;
+}
+function sendMsg(){
+  const i=document.getElementById('cin');const q=i.value.trim();
+  if(!q)return;addMsg(q,true);i.value='';
+  setTimeout(()=>addMsg(getR(q),false),500);
+}
+function ask(q){
+  show('assistant',document.querySelectorAll('.nav-item')[6]);
+  document.getElementById('cin').value=q;setTimeout(sendMsg,200);
+}
+document.getElementById('cin').addEventListener('keydown',e=>{if(e.key==='Enter')sendMsg();});
+</script>
+</body>
+</html>
