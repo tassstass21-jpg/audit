@@ -1,0 +1,12 @@
+{
+  "background_color": "#ffffff",
+  "dir": "ltr",
+  "display": "standalone",
+  "name": "auditIA",
+  "orientation": "any",
+  "scope": "/",
+  "short_name": "Audit",
+  "start_url": "/",
+  "theme_color": "#1f3864",
+  "description": "Audit Dashboard for conseil préfectoral Oujda-Angad"
+}
